@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+        
+        body { 
+            font-family: 'Noto Sans KR', sans-serif; 
+            line-height: 1.6; 
+            padding: 20px;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #faf5ff;
+        }
+
+        h1 { 
+            color: #7c3aed;
+            font-size: 1.8em;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9d5ff;
+        }
+
+        h2 { 
+            color: #6d28d9;
+            font-size: 1.3em;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step { 
+            background: white;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.1);
+        }
+
+        .note { 
+            background: #f3e7ff;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #9f7aea;
+            margin-top: 30px;
+        }
+
+        ol, ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        ul li {
+            list-style-type: none;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        ul li:before {
+            content: "•";
+            color: #7c3aed;
+            position: absolute;
+            left: 0;
+        }
+
+        .icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            background: #e9d5ff;
+            border-radius: 50%;
+            color: #6d28d9;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>YouTube 검색 분석 도구 사용법</h1>
+    
+    <div class="step">
+        <h2><span class="icon">1</span>API 키 설정</h2>
+        <p>도구 사용을 위한 YouTube Data API v3 키 설정:</p>
+        <ol>
+            <li>'YouTube 검색 분석' 메뉴 → 'API 키 관리' 선택</li>
+            <li>팝업 창에 최대 5개의 API 키 입력 가능</li>
+            <li>'저장' 버튼으로 API 키 등록 완료</li>
+        </ol>
+    </div>
+
+    <div class="step">
+        <h2><span class="icon">2</span>검색 도구 열기</h2>
+        <p>'YouTube 검색 분석' 메뉴 → '분석 도구 열기'로 사이드바 실행</p>
+    </div>
+
+    <div class="step">
+        <h2><span class="icon">3</span>검색 수행</h2>
+        <ol>
+            <li>검색어 입력</li>
+            <li>검색 결과 수 선택 (50~500개)</li>
+            <li>검색 유형 선택:
+                <ul>
+                    <li>기본: 일반 비디오 정보</li>
+                    <li>상세: 영상 길이, 설명 포함</li>
+                    <li>완전: 태그, 구독자 수까지 포함</li>
+                </ul>
+            </li>
+            <li>'검색 시작' 버튼으로 실행</li>
+        </ol>
+    </div>
+
+    <div class="step">
+        <h2><span class="icon">4</span>결과 확인</h2>
+        <p>새 시트에 표시되는 정보:</p>
+        <ul>
+            <li>기본 정보: 썸네일, ID, 제목, 채널명, 날짜</li>
+            <li>통계 정보: 조회수, 좋아요 수, 댓글 수</li>
+            <li>상세 정보: 영상 길이, 설명 (상세/완전 검색 시)</li>
+            <li>추가 정보: 태그, 구독자 수 (완전 검색 시)</li>
+        </ul>
+    </div>
+
+<div class="note">
+    <p><strong>💡 API 키 생성과 할당량 안내:</strong></p>
+    <ul style="margin-top: 10px;">
+        <li>API 할당량은 매일 오후 4시(한국 시간)에 초기화됩니다</li>
+        <li>할당량은 <strong>프로젝트 단위</strong>로 적용됩니다
+            <ul style="margin-left: 15px; margin-top: 5px; color: #6d28d9;">
+                <li>같은 프로젝트 내의 여러 API 키는 할당량을 공유합니다</li>
+                <li>다른 프로젝트의 API 키는 각각 독립적인 할당량을 가집니다</li>
+            </ul>
+        </li>
+        <li>API 키 생성 방법:
+            <ol style="margin-top: 5px; color: #6d28d9;">
+                <li>한 프로젝트 내에서:
+                    <ul style="margin-left: 15px;">
+                        <li>여러 개의 API 키 생성 가능</li>
+                        <li>하지만 모두 같은 할당량을 공유</li>
+                    </ul>
+                </li>
+                <li>여러 프로젝트 사용 시:
+                    <ul style="margin-left: 15px;">
+                        <li>계정당 최대 12개의 프로젝트 생성 가능</li>
+                        <li>각 프로젝트는 독립적인 할당량 보유</li>
+                    </ul>
+                </li>
+            </ol>
+        </li>
+    </ul>
+    <p style="margin-top: 15px;"><strong>📌 효율적인 API 키 관리 방법:</strong></p>
+    <ol style="color: #6d28d9;">
+        <li>여러 개의 프로젝트를 만듭니다 (최대 12개)</li>
+        <li>각 프로젝트마다:
+            <ul>
+                <li>YouTube Data API v3 활성화</li>
+                <li>API 키 생성 (프로젝트당 1개면 충분)</li>
+            </ul>
+        </li>
+        <li>시트에는 서로 다른 프로젝트의 API 키 5개를 등록</li>
+    </ol>
+    <p style="margin-top: 10px; font-size: 0.9em; background: #e9d5ff; padding: 10px; border-radius: 5px;">
+        💡 Tip: 같은 프로젝트의 여러 API 키를 등록하는 것은 할당량 증가에 도움이 되지 않습니다. 다른 프로젝트의 API 키를 등록하세요!
+    </p>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      padding: 16px;
+      margin: 0;
+      background-color: #f0f2f5;
+      color: #333;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+    }
+    .info {
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    input {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p class="info">최대 5개의 YouTube Data API 키를 등록할 수 있습니다. 빈 칸으로 두면 해당 키는 저장되지 않습니다.</p>
+    <div id="apiKeyInputs">
+      <input type="text" id="apiKey1" placeholder="API 키 1">
+      <input type="text" id="apiKey2" placeholder="API 키 2">
+      <input type="text" id="apiKey3" placeholder="API 키 3">
+      <input type="text" id="apiKey4" placeholder="API 키 4">
+      <input type="text" id="apiKey5" placeholder="API 키 5">
+    </div>
+    <button onclick="saveApiKeys()">저장</button>
+  </div>
+  <script>
+    function loadApiKeys() {
+      google.script.run.withSuccessHandler(function(keys) {
+        for (let i = 0; i < 5; i++) {
+          document.getElementById(`apiKey${i+1}`).value = keys[i] || '';
+        }
+      }).getAPIKeys();
+    }
+    function saveApiKeys() {
+  const keys = [];
+  for (let i = 1; i <= 5; i++) {
+    keys.push(document.getElementById(`apiKey${i}`).value);
+  }
+  google.script.run.withSuccessHandler(function() {
+    alert('API 키가 저장되었습니다.');
+    google.script.run.updateSidebarApiKeys();  // 사이드바 업데이트 함수 호출
+    google.script.host.close();
+  }).setupAPIKeys(keys);
+}
+    loadApiKeys();
+  </script>
+</body>
+</html>

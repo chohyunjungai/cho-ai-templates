@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube 검색 분석</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f2f5; }
+        .card {
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); }
+        .btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .progress-container {
+            display: none;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 0;
+        }
+        .progress-container.visible {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div id="app" class="max-w-md mx-auto space-y-6">
+        <h1 class="text-2xl font-bold mb-4 text-center">YouTube 검색 분석</h1>
+        
+        <div class="card p-4">
+            <h2 class="text-lg font-semibold mb-2">검색 설정</h2>
+            <input type="text" id="searchQuery" placeholder="검색어 입력" class="w-full p-2 border rounded mb-2">
+            <select id="videoCount" class="w-full p-2 border rounded mb-2">
+                <option value="50">50개</option>
+                <option value="100">100개</option>
+                <option value="200">200개</option>
+                <option value="300">300개</option>
+                <option value="400">400개</option>
+                <option value="500">500개</option>
+            </select>
+            <div class="mb-2">
+                <label class="font-semibold">정보 선택:</label>
+                <div class="mt-1">
+                    <label class="flex items-center mb-1">
+                        <input type="radio" name="searchType" value="basic" checked class="mr-2"> 기본 정보
+                        <span class="text-sm text-gray-500 ml-2">(제목, 채널명, 썸네일, 업로드 날짜, 조회수, 좋아요 수, 댓글 수)</span>
+                    </label>
+                    <label class="flex items-center mb-1">
+                        <input type="radio" name="searchType" value="detailed" class="mr-2"> 상세 정보
+                        <span class="text-sm text-gray-500 ml-2">(기본 정보 + 영상 길이, 상세 설명)</span>
+                    </label>
+                    <label class="flex items-center mb-1">
+                        <input type="radio" name="searchType" value="complete" class="mr-2"> 전체 정보
+                        <span class="text-sm text-gray-500 ml-2">(상세 정보 + 태그, 구독자 수)</span>
+                    </label>
+                </div>
+            </div>
+            <button id="searchVideos" class="btn bg-blue-500 text-white px-4 py-2 rounded w-full">검색 시작</button>
+        </div>
+<div class="card p-4 bg-blue-50 mb-4" id="updateBanner">
+    <div class="flex justify-between items-start">
+        <div>
+            <h3 class="text-blue-800 font-semibold mb-1">🎉 v2.0 업데이트 안내</h3>
+            <p class="text-sm text-blue-700">
+                - 한글 에러 메시지 개선<br>
+                - 시트 생성 위치 개선<br>
+                - 검색 진행 상황 상세화
+            </p>
+            <a href="https://cho-ai-lab.blogspot.com/2024/11/20.html" target="_blank" 
+               class="text-xs text-blue-600 hover:underline mt-1 inline-block">
+                더 자세한 내용 보기
+            </a>
+        </div>
+        <button onclick="hideUpdateBanner()" class="text-blue-400 hover:text-blue-600">
+            ✕
+        </button>
+    </div>
+</div>
+
+
+        <div id="progressContainer" class="card p-4 progress-container">
+            <h2 class="text-lg font-semibold mb-2">진행 상황</h2>
+            <div id="progressBar" class="w-full bg-gray-200 rounded">
+                <div id="progressBarFill" class="bg-green-500 text-xs leading-none py-1 text-center text-white rounded" style="width: 0%">0%</div>
+            </div>
+            <p id="progressStatus" class="mt-2 text-sm">대기 중...</p>
+            <button id="closeProgress" class="btn bg-red-500 text-white px-4 py-2 rounded w-full mt-2" style="display: none;">닫기</button>
+        </div>
+
+        <div class="card p-4">
+            <h2 class="text-lg font-semibold mb-2">API 키 설정</h2>
+            <select id="apiKeySelect" class="w-full p-2 border rounded mb-2">
+                <option value="">API 키 선택</option>
+            </select>
+            <button id="manageApiKeys" class="btn bg-green-500 text-white px-4 py-2 rounded w-full">API 키 관리</button>
+        </div>
+
+        <div class="card p-4 mt-6">
+            <button id="showUserGuide" class="btn bg-yellow-500 text-white px-4 py-2 rounded w-full">사용법 보기</button>
+        </div>
+    </div>
+
+    <script>
+        let apiKeys = [];
+        let progressTimer;
+
+        function updateApiKeySelect() {
+            const select = document.getElementById('apiKeySelect');
+            select.innerHTML = '<option value="">API 키 선택</option>';
+            google.script.run.withSuccessHandler(function(keys) {
+                keys.forEach((key, index) => {
+                    if (key) {
+                        const option = document.createElement('option');
+                        option.value = key;
+                        option.textContent = `API 키 ${index + 1}`;
+                        select.appendChild(option);
+                    }
+                });
+            }).getAPIKeys();
+        }
+
+        // 페이지 로드 시 API 키 선택 옵션 업데이트
+        // document.addEventListener('DOMContentLoaded', updateApiKeySelect);
+
+
+        // API 키 관리 버튼 클릭 이벤트
+        document.getElementById('manageApiKeys').addEventListener('click', function() {
+            google.script.run.showApiKeyManagementDialog();
+        });
+
+        function showProgress() {
+            const container = document.getElementById('progressContainer');
+            container.classList.add('visible');
+        }
+
+        function hideProgress() {
+            const container = document.getElementById('progressContainer');
+            container.classList.remove('visible');
+        }
+
+        function updateProgress(percent, status) {
+            const progressBar = document.getElementById('progressBarFill');
+            const progressStatus = document.getElementById('progressStatus');
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+            progressStatus.textContent = status;
+        }
+
+        function onSearchComplete(result) {
+            if (result.success) {
+                const resultCount = result.resultCount || '0'; // resultCount가 없을 경우 '0'으로 표시
+                updateProgress(100, `'${result.query}' 검색이 완료되었습니다!\n총 ${resultCount}개의 동영상을 찾았습니다.`);
+                progressTimer = setTimeout(() => {
+                    hideProgress();
+                }, 3000);
+            } else {
+                let errorMessage = '';
+                let actionMessage = '';
+
+                // API 할당량 초과 에러 처리
+                if (result.error && result.error.includes('quota')) {
+                    errorMessage = '일일 API 사용량을 초과했습니다.';
+                    actionMessage = '다음 방법을 시도해보세요:\n' +
+                                  '1. 내일 오후 4시 이후 다시 시도하기\n' +
+                                  '2. 다른 API 키로 변경하기\n' +
+                                  '3. 검색 결과 수를 줄여보기 (예: 500개 → 50개)';
+                }
+                // API 키 오류 처리
+                else if (result.error && result.error.includes('API key')) {
+                    errorMessage = 'API 키가 올바르지 않습니다.';
+                    actionMessage = '1. API 키가 정확히 입력되었는지 확인해주세요\n' +
+                                  '2. YouTube Data API v3가 활성화되어 있는지 확인해주세요';
+                }
+                // 네트워크 오류 처리
+                else if (result.error && result.error.includes('network')) {
+                    errorMessage = '네트워크 연결을 확인할 수 없습니다.';
+                    actionMessage = '인터넷 연결을 확인하고 다시 시도해주세요.';
+                }
+                // 기타 오류 처리
+                else {
+                    errorMessage = '검색 중 오류가 발생했습니다.';
+                    actionMessage = '잠시 후 다시 시도해주세요.';
+                }
+
+                updateProgress(0, `${errorMessage}\n\n${actionMessage}`);
+                document.getElementById('closeProgress').style.display = 'block';
+            }
+        }
+        function onSearchError(error) {
+          updateProgress(0, '오류가 발생했습니다.\n잠시 후 다시 시도해주세요.');
+          document.getElementById('closeProgress').style.display = 'block';
+      }
+
+        document.getElementById('searchVideos').addEventListener('click', function() {
+            const searchQuery = document.getElementById('searchQuery').value;
+            const videoCount = document.getElementById('videoCount').value;
+            const searchType = document.querySelector('input[name="searchType"]:checked').value;
+            const apiKey = document.getElementById('apiKeySelect').value;
+
+            if (searchQuery && apiKey) {
+                showProgress();
+                updateProgress(0, '검색 시작...');
+                google.script.run
+                    .withSuccessHandler(onSearchComplete)
+                    .withFailureHandler(onSearchError)
+                    .searchYouTubeVideos(searchQuery, videoCount, searchType, apiKey);
+            } else {
+                alert('검색어를 입력하고 API 키를 선택해주세요.');
+            }
+        });
+
+        document.getElementById('closeProgress').addEventListener('click', function() {
+            hideProgress();
+            this.style.display = 'none';
+        });
+
+        document.getElementById('manageApiKeys').addEventListener('click', function() {
+            google.script.run.showApiKeyManagementDialog();
+        });
+
+        // 초기 API 키 로드
+        google.script.run.withSuccessHandler(function(keys) {
+            apiKeys = keys;
+            updateApiKeySelect();
+        }).getAPIKeys();
+
+        document.getElementById('showUserGuide').addEventListener('click', function() {
+            google.script.run.showUserGuide();
+        });
+
+        function searchVideos() {
+            const searchQuery = document.getElementById('searchQuery').value;
+            const videoCount = document.getElementById('videoCount').value;
+            const searchType = document.querySelector('input[name="searchType"]:checked').value;
+            const apiKey = document.getElementById('apiKeySelect').value;
+
+            if (!searchQuery) {
+                alert('검색어를 입력해주세요.');
+                return;
+            }
+
+            if (!apiKey) {
+                alert('API 키를 선택해주세요.');
+                return;
+            }
+
+            showProgress();
+            updateProgress(10, '검색을 시작합니다...');
+
+            setTimeout(() => {
+                updateProgress(30, 'YouTube 데이터를 가져오는 중입니다...');
+            }, 500);
+
+            google.script.run
+                .withSuccessHandler(onSearchComplete)
+                .withFailureHandler(onSearchError)
+                .searchYouTubeVideos(searchQuery, videoCount, searchType, apiKey);
+        }
+
+        // 진행 상황 UI 업데이트 함수
+        function updateProgress(percent, status) {
+            const progressBar = document.getElementById('progressBarFill');
+            const progressStatus = document.getElementById('progressStatus');
+            const statusLines = status.split('\n');
+            
+            progressBar.style.width = percent + '%';
+            progressBar.textContent = percent + '%';
+            
+            // 여러 줄의 상태 메시지를 HTML로 변환
+            progressStatus.innerHTML = statusLines.map(line => 
+                `<div class="status-line">${line}</div>`
+            ).join('');
+        }
+        function hideUpdateBanner() {
+            document.getElementById('updateBanner').style.display = 'none';
+            // 선택적: 배너를 다시 보지 않도록 설정 저장
+            google.script.run.setUserProperty('hideUpdateBanner_v2', 'true');
+        }
+
+        google.script.run.withSuccessHandler(function(shouldHide) {
+            if (shouldHide) {
+                document.getElementById('updateBanner').style.display = 'none';
+            }
+        }).getUserProperty('hideUpdateBanner_v2');
+    </script>
+</body>
+</html>
